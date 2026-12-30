@@ -1,10 +1,32 @@
 {
-  "name": "Typing-Simulator-Racer",
-  "short_name": "TypeSimulator",
-  "description": "Master touch typing with an elite simulator & racer. Track speeds up to 500 WPM, paste custom text, and race a live pacer in an interactive dark-shade arena.",
-  "start_url": "/",
+  "id": "./",
+  "name": "Typing Simulator & Racer",
+  "short_name": "TypeRacer",
+  "description": "Full-screen typing simulator and timed sprint racer with Zen Mode, Ghost Replay, themes, custom text library, and offline support.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#4f46e5"
+  "orientation": "any",
+  "background_color": "#13161c",
+  "theme_color": "#13161c",
+  "icons": [
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

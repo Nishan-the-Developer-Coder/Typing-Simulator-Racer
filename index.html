@@ -1,20 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="default">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Typing Simulator &amp; Racer</title>
-  <meta name="description" content="Full-screen typing simulator and timed sprint racer with a smooth gliding cursor, live pace marker, keyboard shortcuts, and detailed typing stats.">
+  <meta name="description" content="Full-screen typing simulator and timed sprint racer with Zen Mode, Ghost Replay, color themes, smooth gliding cursor, and custom text library.">
   <meta property="og:title" content="Typing Simulator &amp; Racer">
-  <meta property="og:description" content="Full-screen typing simulator and timed sprint racer with a smooth gliding cursor, live pace marker, keyboard shortcuts, and detailed typing stats.">
+  <meta property="og:description" content="Full-screen typing simulator and timed sprint racer with Zen Mode, Ghost Replay, color themes, smooth gliding cursor, and custom text library.">
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="theme-color" content="#13161c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TypeRacer">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/styles.css">
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" id="app-shell">
     <!-- Top Bar: 3 clean zones -->
     <header class="topbar">
       <a href="#practice" class="brand" id="brand-link">TypeRacer</a>
@@ -22,10 +29,19 @@
       <nav class="topnav" aria-label="Primary navigation">
         <button type="button" class="nav-link active" data-view="practice" id="nav-practice">Practice</button>
         <button type="button" class="nav-link" data-view="stats" id="nav-stats">Stats</button>
-        <button type="button" class="nav-link" data-view="custom" id="nav-custom">Custom Text</button>
+        <button type="button" class="nav-link" data-view="custom" id="nav-custom">Texts</button>
+        <button type="button" class="nav-link" data-view="settings" id="nav-settings">Settings</button>
       </nav>
 
       <div class="topbar-actions">
+        <button type="button" class="btn-install hidden" id="install-btn" aria-label="Install app" title="Install TypeRacer for offline use">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="btn-label" id="install-label">Install</span>
+        </button>
         <button type="button" class="btn-fullscreen" id="fullscreen-btn" aria-label="Toggle fullscreen" title="Toggle fullscreen (Alt + F)">
           <svg class="icon-enter" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
@@ -71,6 +87,70 @@
             <input type="number" id="wpm-input" class="wpm-number-input" min="10" max="500" value="80" step="5">
             <span class="wpm-unit">wpm</span>
           </label>
+
+          <span class="toolbar-divider racer-only-control" id="racer-options-divider" aria-hidden="true"></span>
+
+          <div class="options-picker racer-only-control" id="racer-options-picker">
+            <button type="button" class="theme-btn options-btn" id="racer-options-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Racer options">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+              <span>Options</span>
+              <span class="options-active-count hidden" id="options-active-count"></span>
+            </button>
+            <div class="theme-menu options-menu hidden" id="racer-options-menu" role="dialog" aria-label="Racer options">
+              <div class="options-section">
+                <div class="options-section-label">Run Toggles</div>
+                <div class="options-toggle-list">
+                  <button type="button" class="options-toggle-row active" id="zen-toggle" aria-pressed="true">
+                    <span class="options-toggle-text">
+                      <span class="options-toggle-title">Zen Mode</span>
+                      <span class="options-toggle-desc">Hide menus while typing</span>
+                    </span>
+                    <span class="options-switch" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="options-toggle-row active" id="ghost-toggle" aria-pressed="true">
+                    <span class="options-toggle-text">
+                      <span class="options-toggle-title">Ghost Replay</span>
+                      <span class="options-toggle-desc">Show personal best cursor</span>
+                    </span>
+                    <span class="options-switch" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="options-toggle-row toggle-sudden" id="sudden-toggle" aria-pressed="false">
+                    <span class="options-toggle-text">
+                      <span class="options-toggle-title">Sudden Death</span>
+                      <span class="options-toggle-desc">End run on first error</span>
+                    </span>
+                    <span class="options-switch" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="options-divider"></div>
+
+              <div class="options-section">
+                <div class="options-section-label">AI Pacer Bot</div>
+                <div class="bot-menu-inline" id="bot-menu" role="radiogroup" aria-label="AI pacer bots">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <div class="options-divider"></div>
+
+              <button type="button" class="options-settings-link" id="open-settings-from-options">
+                <span>Workspace Settings</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Live Arena Container -->
@@ -86,20 +166,37 @@
                 <span class="hud-value" id="hud-wpm">0</span>
                 <span class="hud-label">wpm</span>
               </div>
-              <div class="hud-metric">
+              <div class="hud-metric hud-metric-secondary">
                 <span class="hud-value" id="hud-acc">100%</span>
                 <span class="hud-label">acc</span>
               </div>
-              <div class="hud-metric">
+              <div class="hud-metric hud-metric-secondary hidden" id="hud-cons-wrap">
+                <span class="hud-value" id="hud-cons">—</span>
+                <span class="hud-label">cons</span>
+              </div>
+              <div class="hud-metric hud-metric-secondary">
                 <span class="hud-value" id="hud-best">—</span>
                 <span class="hud-label">best</span>
               </div>
+              <div class="hud-metric hud-streak hidden" id="hud-streak-wrap" aria-live="polite">
+                <span class="hud-value" id="hud-streak">0</span>
+                <span class="hud-label">streak</span>
+              </div>
             </div>
 
-            <div class="hud-legend" id="hud-legend">
-              <span class="legend-item"><span class="legend-caret" aria-hidden="true"></span>Cursor</span>
-              <span class="legend-sep" aria-hidden="true">·</span>
-              <span class="legend-item"><span class="legend-pacer" aria-hidden="true"></span>Pacer</span>
+            <div class="hud-meta-right">
+              <span class="active-source-label" id="active-source-label">Default</span>
+              <span class="hud-legend" id="hud-legend">
+                <span class="legend-item"><span class="legend-caret" aria-hidden="true"></span>Cursor</span>
+                <span class="legend-pacer-wrap" id="legend-pacer-wrap">
+                  <span class="legend-sep" aria-hidden="true">·</span>
+                  <span class="legend-item"><span class="legend-pacer" aria-hidden="true"></span><span id="legend-pacer-label">Metronome</span></span>
+                </span>
+                <span class="legend-ghost-wrap hidden" id="legend-ghost-wrap">
+                  <span class="legend-sep" aria-hidden="true">·</span>
+                  <span class="legend-item"><span class="legend-ghost" aria-hidden="true"></span><span id="legend-ghost-label">Ghost</span></span>
+                </span>
+              </span>
             </div>
           </div>
 
@@ -118,6 +215,7 @@
             <div class="text-viewport" id="text-viewport">
               <div class="text-inner" id="text-inner">
                 <div class="caret idle" id="caret" aria-hidden="true"></div>
+                <div class="ghost hidden-ghost" id="ghost" aria-hidden="true"></div>
                 <div class="pacer" id="pacer" aria-hidden="true"></div>
                 <div class="words-container" id="words-container"></div>
               </div>
@@ -137,6 +235,13 @@
               </svg>
               <span>Restart</span>
             </button>
+            <button type="button" class="icon-action-btn" id="next-text-btn" title="Load a new passage or word set">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+              <span>Next Text</span>
+            </button>
             <span class="tab-hint" id="tab-hint" aria-live="polite"></span>
           </div>
 
@@ -150,7 +255,12 @@
         <div class="results-panel hidden" id="results-panel" aria-live="polite">
           <div class="results-header">
             <div class="results-kicker" id="results-meta">Racer · 60s sprint</div>
-            <div class="results-pb hidden" id="results-pb">New personal best</div>
+            <div class="results-badges">
+              <span class="results-sudden-note hidden" id="results-sudden-note">Sudden Death · first error</span>
+              <span class="results-bot-outcome hidden" id="results-bot-outcome"></span>
+              <span class="results-ghost-note hidden" id="results-ghost-note">Ghost saved for replay</span>
+              <span class="results-pb hidden" id="results-pb">New personal best</span>
+            </div>
           </div>
 
           <div class="results-grid">
@@ -164,7 +274,7 @@
             </div>
 
             <div class="result-chart-wrap" id="result-chart-wrap">
-              <svg id="result-chart" class="result-chart" viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="WPM over time chart"></svg>
+              <svg id="result-chart" class="result-chart" viewBox="0 0 600 180" preserveAspectRatio="xMidYMid meet" role="img" aria-label="WPM over time chart"></svg>
               <div class="chart-tooltip hidden" id="chart-tooltip"></div>
             </div>
           </div>
@@ -187,6 +297,14 @@
               <span class="sub-stat-value" id="res-pace">80 wpm</span>
             </div>
             <div class="sub-stat">
+              <span class="sub-stat-label">Consistency</span>
+              <span class="sub-stat-value" id="res-cons">—</span>
+            </div>
+            <div class="sub-stat">
+              <span class="sub-stat-label">Best Streak</span>
+              <span class="sub-stat-value" id="res-streak">0 words</span>
+            </div>
+            <div class="sub-stat">
               <span class="sub-stat-label">Keystrokes</span>
               <span class="sub-stat-value" id="res-keys">0</span>
             </div>
@@ -195,7 +313,30 @@
           <div class="results-actions">
             <button type="button" class="btn-primary" id="res-restart-btn">Restart</button>
             <button type="button" class="btn-secondary" id="res-next-btn">Next Text</button>
+            <button type="button" class="btn-secondary" id="res-drill-btn">Practice Weak Keys</button>
+            <button type="button" class="btn-secondary" id="res-share-btn">Share Link</button>
             <button type="button" class="btn-text" id="res-stats-btn">View Stats History</button>
+          </div>
+
+          <div class="heatmap-section" id="heatmap-section">
+            <div class="heatmap-header">
+              <div class="heatmap-title-wrap">
+                <h2 class="heatmap-title">Keystroke Heatmap</h2>
+                <span class="heatmap-summary" id="heatmap-summary">Hover a key to inspect speed and accuracy</span>
+              </div>
+              <div class="seg-group" role="group" aria-label="Heatmap metric">
+                <button type="button" class="seg-btn active" data-heatmap-mode="combined">Combined</button>
+                <button type="button" class="seg-btn" data-heatmap-mode="speed">Speed (ms)</button>
+                <button type="button" class="seg-btn" data-heatmap-mode="errors">Errors (%)</button>
+              </div>
+            </div>
+            <div class="keyboard-heatmap" id="keyboard-heatmap" aria-label="Post-race QWERTY keyboard heatmap"></div>
+            <div class="heatmap-legend">
+              <span class="hm-leg-item"><span class="hm-swatch hm-swatch-fast" aria-hidden="true"></span>Fast &amp; clean</span>
+              <span class="hm-leg-item"><span class="hm-swatch hm-swatch-mid" aria-hidden="true"></span>Moderate / 1 miss</span>
+              <span class="hm-leg-item"><span class="hm-swatch hm-swatch-error" aria-hidden="true"></span>Slow / missed</span>
+              <span class="hm-leg-item"><span class="hm-swatch hm-swatch-none" aria-hidden="true"></span>Unused</span>
+            </div>
           </div>
         </div>
       </section>
@@ -205,12 +346,12 @@
         <div class="section-head">
           <div>
             <h1 class="section-title">Typing Stats</h1>
-            <p class="section-sub">Saved locally in your browser across sprints and passages.</p>
+            <p class="section-sub">Saved locally in your browser along with personal best ghost replays.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-text-danger" id="clear-stats-btn">Clear History</button>
             <div class="confirm-inline hidden" id="clear-confirm">
-              <span>Delete all saved stats?</span>
+              <span>Delete all saved stats and ghosts?</span>
               <button type="button" class="btn-danger-sm" id="clear-confirm-yes">Delete</button>
               <button type="button" class="btn-text" id="clear-confirm-no">Cancel</button>
             </div>
@@ -256,9 +397,11 @@
             <thead>
               <tr>
                 <th>Mode</th>
+                <th>Category</th>
                 <th>WPM</th>
                 <th>Raw</th>
                 <th>Accuracy</th>
+                <th>Consistency</th>
                 <th>Chars (ok / err)</th>
                 <th>Duration</th>
                 <th>Date</th>
@@ -274,38 +417,236 @@
         </div>
       </section>
 
-      <!-- CUSTOM TEXT VIEW -->
-      <section class="view view-custom" id="view-custom" aria-label="Custom practice text">
+      <!-- CUSTOM TEXTS & CATEGORIES VIEW -->
+      <section class="view view-custom" id="view-custom" aria-label="Text library and custom texts">
         <div class="section-head">
           <div>
-            <h1 class="section-title">Custom Practice Text</h1>
-            <p class="section-sub">Paste any passage or word list. Leave blank to use the default text and sprint word bank.</p>
+            <h1 class="section-title">Text Library</h1>
+            <p class="section-sub">Pick a built-in category, target your weakest keys, or save custom passages locally.</p>
+          </div>
+          <div class="section-actions">
+            <button type="button" class="btn-secondary" id="library-drill-btn">Practice Weak Keys</button>
           </div>
         </div>
 
-        <div class="preset-row" id="preset-row">
-          <button type="button" class="preset-btn" data-preset="default">Default Passage</button>
-          <button type="button" class="preset-btn" data-preset="prose">Practice Prose</button>
-          <button type="button" class="preset-btn" data-preset="code">Code Snippets</button>
-          <button type="button" class="preset-btn" data-preset="numbers">Numbers &amp; Punctuation</button>
+        <div class="library-section">
+          <h2 class="library-heading">Built-in Categories</h2>
+          <div class="category-grid" id="category-grid">
+            <!-- Populated dynamically -->
+          </div>
         </div>
 
-        <textarea
-          id="custom-text"
-          class="custom-textarea"
-          rows="7"
-          placeholder="Paste custom text here..."
-        ></textarea>
+        <div class="library-section">
+          <div class="library-heading-row">
+            <h2 class="library-heading">Saved Custom Texts</h2>
+            <span class="library-count" id="saved-count">0 saved</span>
+          </div>
+          <div class="saved-list" id="saved-list">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="empty-state empty-compact hidden" id="saved-empty">
+            No saved custom texts yet. Write or paste one below to keep it in your library.
+          </div>
+        </div>
 
-        <div class="custom-footer">
-          <label class="checkbox-label">
-            <input type="checkbox" id="loop-custom" checked>
-            <span>Loop custom text during timed sprints (15s, 20s, 60s)</span>
-          </label>
+        <div class="library-section library-editor">
+          <div class="library-heading-row">
+            <h2 class="library-heading" id="editor-heading">Add Custom Text</h2>
+            <button type="button" class="btn-text hidden" id="cancel-edit-btn">Cancel Edit</button>
+          </div>
 
-          <div class="custom-actions">
-            <button type="button" class="btn-secondary" id="clear-custom-btn">Clear</button>
-            <button type="button" class="btn-primary" id="apply-custom-btn">Apply &amp; Practice</button>
+          <div class="editor-fields">
+            <input
+              type="text"
+              id="custom-name"
+              class="custom-name-input"
+              maxlength="60"
+              placeholder="Title (e.g. Daily Quotes, JS Practice, Speech Draft)"
+            >
+            <textarea
+              id="custom-text"
+              class="custom-textarea"
+              rows="5"
+              placeholder="Paste or type your custom passage here..."
+            ></textarea>
+          </div>
+
+          <div class="custom-footer">
+            <label class="checkbox-label">
+              <input type="checkbox" id="loop-custom" checked>
+              <span>Loop custom text during timed sprints (15s, 20s, 60s)</span>
+            </label>
+
+            <div class="custom-actions">
+              <button type="button" class="btn-text" id="editor-share-btn">Copy Share Link</button>
+              <button type="button" class="btn-secondary" id="save-custom-btn">Save to Library</button>
+              <button type="button" class="btn-primary" id="apply-custom-btn">Use &amp; Practice</button>
+            </div>
+          </div>
+          <div class="editor-feedback" id="editor-feedback" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view view-settings" id="view-settings" aria-label="Workspace settings">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Workspace Settings</h1>
+            <p class="section-sub">Customize appearance, typing defaults, and accessibility across the entire workspace. Changes save automatically in your browser.</p>
+          </div>
+        </div>
+
+        <div class="settings-sections">
+          <div class="settings-group">
+            <h2 class="settings-group-title">Appearance</h2>
+
+            <div class="settings-row settings-row-stack">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Color Theme</div>
+                <div class="settings-row-desc">Switch colors across the arena, charts, heatmaps, and menus.</div>
+              </div>
+              <div class="settings-theme-grid" id="settings-theme-grid" role="radiogroup" aria-label="Color theme">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Typing Text Size</div>
+                <div class="settings-row-desc">Adjust the scale of passages and code snippets in the arena.</div>
+              </div>
+              <div class="seg-group" role="group" aria-label="Typing text size">
+                <button type="button" class="seg-btn" data-font-size="compact">Compact</button>
+                <button type="button" class="seg-btn active" data-font-size="normal">Normal</button>
+                <button type="button" class="seg-btn" data-font-size="large">Large</button>
+              </div>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Cursor Style</div>
+                <div class="settings-row-desc">Choose how your active gliding caret appears while typing.</div>
+              </div>
+              <div class="seg-group" role="group" aria-label="Cursor style">
+                <button type="button" class="seg-btn active" data-caret-style="line">Line</button>
+                <button type="button" class="seg-btn" data-caret-style="block">Block</button>
+                <button type="button" class="seg-btn" data-caret-style="underline">Underline</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h2 class="settings-group-title">Typing Defaults</h2>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Default Target Pace</div>
+                <div class="settings-row-desc">Shared WPM pace used by both Auto Simulator and Racer pacer bots.</div>
+              </div>
+              <label class="wpm-control" for="settings-wpm-input">
+                <input type="number" id="settings-wpm-input" class="wpm-number-input" min="10" max="500" value="80" step="5">
+                <span class="wpm-unit">wpm</span>
+              </label>
+            </div>
+
+            <div class="settings-row settings-row-stack">
+              <div class="settings-row-info">
+                <div class="settings-row-label">AI Pacer Bot</div>
+                <div class="settings-row-desc">Choose the pacing style used in Interactive Racer mode.</div>
+              </div>
+              <div class="settings-bot-grid" id="settings-bot-grid" role="radiogroup" aria-label="AI pacer bot">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Zen Mode</div>
+                <div class="settings-row-desc">Automatically fade menus and secondary HUD while typing.</div>
+              </div>
+              <button type="button" class="setting-switch" id="set-zen" role="switch" aria-checked="true" aria-label="Toggle Zen Mode"></button>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Ghost Replay</div>
+                <div class="settings-row-desc">Replay your personal best run as a secondary gliding cursor.</div>
+              </div>
+              <button type="button" class="setting-switch" id="set-ghost" role="switch" aria-checked="true" aria-label="Toggle Ghost Replay"></button>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Sudden Death</div>
+                <div class="settings-row-desc">Immediately end the race on the very first mistyped character.</div>
+              </div>
+              <button type="button" class="setting-switch setting-switch-danger" id="set-sudden" role="switch" aria-checked="false" aria-label="Toggle Sudden Death"></button>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Loop Custom Texts</div>
+                <div class="settings-row-desc">Repeat saved or pasted passages to fill 15s, 20s, and 60s sprints.</div>
+              </div>
+              <button type="button" class="setting-switch" id="set-loop" role="switch" aria-checked="true" aria-label="Toggle Loop Custom Texts"></button>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h2 class="settings-group-title">Display &amp; Accessibility</h2>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Show Consistency in HUD</div>
+                <div class="settings-row-desc">Display live typing rhythm percentage while racing.</div>
+              </div>
+              <button type="button" class="setting-switch" id="set-hud-cons" role="switch" aria-checked="true" aria-label="Toggle consistency metric in HUD"></button>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Show Post-Race Heatmap</div>
+                <div class="settings-row-desc">Display the QWERTY speed and error heatmap on the results screen.</div>
+              </div>
+              <button type="button" class="setting-switch" id="set-heatmap" role="switch" aria-checked="true" aria-label="Toggle post-race keyboard heatmap"></button>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Reduce Motion</div>
+                <div class="settings-row-desc">Disable smooth glide transitions, streak pop, and confetti bursts.</div>
+              </div>
+              <button type="button" class="setting-switch" id="set-reduce-motion" role="switch" aria-checked="false" aria-label="Toggle reduced motion"></button>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h2 class="settings-group-title">Workspace Data</h2>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Export Local Data</div>
+                <div class="settings-row-desc">Download your saved stats, custom texts, and preferences as JSON.</div>
+              </div>
+              <button type="button" class="btn-secondary" id="export-data-btn">Export JSON</button>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Reset Preferences</div>
+                <div class="settings-row-desc">Restore default theme, cursor, pace, and toggles without deleting stats or saved texts.</div>
+              </div>
+              <div class="settings-reset-actions">
+                <button type="button" class="btn-text-danger" id="reset-prefs-btn">Reset Defaults</button>
+                <div class="confirm-inline hidden" id="reset-prefs-confirm">
+                  <span>Restore defaults?</span>
+                  <button type="button" class="btn-danger-sm" id="reset-prefs-yes">Reset</button>
+                  <button type="button" class="btn-text" id="reset-prefs-no">Cancel</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="editor-feedback" id="settings-feedback" aria-live="polite"></div>
           </div>
         </div>
       </section>
@@ -322,10 +663,22 @@
         <span class="shortcut-sep" aria-hidden="true">·</span>
         <span class="shortcut"><kbd>alt</kbd> + <kbd>f</kbd> fullscreen</span>
         <span class="shortcut-sep" aria-hidden="true">·</span>
-        <span class="shortcut"><kbd>esc</kbd> close panel</span>
+        <span class="shortcut"><kbd>esc</kbd> close / reset</span>
       </div>
       <div class="footer-note" id="footer-note" aria-live="polite"></div>
     </footer>
+  </div>
+
+  <!-- iOS Safari Install Guide Modal -->
+  <div class="modal-backdrop hidden" id="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+    <div class="modal-card">
+      <h2 class="modal-title" id="ios-install-title">Install on iPhone or iPad</h2>
+      <p class="modal-body">
+        1. Tap the <strong>Share</strong> icon in Safari's toolbar.<br>
+        2. Scroll down and tap <strong>Add to Home Screen</strong>.
+      </p>
+      <button type="button" class="btn-primary modal-close-btn" id="ios-install-close">Close</button>
+    </div>
   </div>
 
   <script type="module" src="./src/scripts.js"></script>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="108" fill="#13161c"/>
+  <rect x="64" y="64" width="384" height="384" rx="76" fill="#1a1e26" stroke="#2d3442" stroke-width="10"/>
+  <!-- Stylized keycap / cursor mark -->
+  <path d="M168 188h176" stroke="#eef1f6" stroke-width="34" stroke-linecap="round"/>
+  <path d="M256 188v144" stroke="#eef1f6" stroke-width="34" stroke-linecap="round"/>
+  <rect x="314" y="252" width="22" height="90" rx="11" fill="#f5b041"/>
+</svg>
