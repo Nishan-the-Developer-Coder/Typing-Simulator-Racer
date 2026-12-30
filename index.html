@@ -2,40 +2,332 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Typing Simulator & Racer (Collapsible)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typing Simulator &amp; Racer</title>
+  <meta name="description" content="Full-screen typing simulator and timed sprint racer with a smooth gliding cursor, live pace marker, keyboard shortcuts, and detailed typing stats.">
+  <meta property="og:title" content="Typing Simulator &amp; Racer">
+  <meta property="og:description" content="Full-screen typing simulator and timed sprint racer with a smooth gliding cursor, live pace marker, keyboard shortcuts, and detailed typing stats.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/styles.css">
 </head>
 <body>
-  <div class="simulator-box">
-    <div class="controls-wrapper">
-      <div class="controls-row">
-        <div class="control-item">
-          <label for="mode-select">Mode:</label>
-          <select id="mode-select">
-            <option value="simulator">Auto Simulator</option>
-            <option value="racer">Interactive Racer</option>
-          </select>
-        </div>
+  <div class="app-shell">
+    <!-- Top Bar: 3 clean zones -->
+    <header class="topbar">
+      <a href="#practice" class="brand" id="brand-link">TypeRacer</a>
 
-        <div class="control-item">
-          <label for="wpm-input">Target WPM:</label>
-          <input type="number" id="wpm-input" class="wpm-number-input" min="10" max="500" value="120" step="5">
-        </div>
+      <nav class="topnav" aria-label="Primary navigation">
+        <button type="button" class="nav-link active" data-view="practice" id="nav-practice">Practice</button>
+        <button type="button" class="nav-link" data-view="stats" id="nav-stats">Stats</button>
+        <button type="button" class="nav-link" data-view="custom" id="nav-custom">Custom Text</button>
+      </nav>
 
-        <div class="control-item">
-          <span class="stat-label">Live WPM:</span>
-          <span id="wpm-live" class="wpm-live-value">0</span>
-        </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-fullscreen" id="fullscreen-btn" aria-label="Toggle fullscreen" title="Toggle fullscreen (Alt + F)">
+          <svg class="icon-enter" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+            <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+            <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+          </svg>
+          <svg class="icon-exit" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+            <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+            <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+            <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+          </svg>
+          <span class="btn-label" id="fullscreen-label">Fullscreen</span>
+        </button>
       </div>
-      <!-- Native Collapsible Practice Text Module -->
-      <details class="collapsible-container">
-        <summary>⚙️ Custom Practice Text Options</summary>
-        <textarea id="custom-text" class="custom-text-box" placeholder="Paste custom words here... (Clearing this box restores default paragraph)"></textarea>
-      </details>
-    </div>
-    <div class="text-display" id="text-display"></div>
-    <input type="text" class="input-field" id="user-input" placeholder="Switch to Racer mode to start typing..." disabled>
+    </header>
+
+    <!-- Main Full-Screen Workspace -->
+    <main class="workspace">
+      <!-- PRACTICE VIEW -->
+      <section class="view view-practice active" id="view-practice" aria-label="Typing arena">
+        <!-- Toolbar -->
+        <div class="toolbar" id="toolbar">
+          <div class="seg-group" role="group" aria-label="Typing mode">
+            <button type="button" class="seg-btn active" data-mode="racer">Racer</button>
+            <button type="button" class="seg-btn" data-mode="simulator">Simulator</button>
+          </div>
+
+          <span class="toolbar-divider" aria-hidden="true"></span>
+
+          <div class="seg-group" role="group" aria-label="Sprint duration">
+            <button type="button" class="seg-btn" data-duration="15">15s</button>
+            <button type="button" class="seg-btn" data-duration="20">20s</button>
+            <button type="button" class="seg-btn active" data-duration="60">60s</button>
+            <button type="button" class="seg-btn" data-duration="passage">Passage</button>
+          </div>
+
+          <span class="toolbar-divider" aria-hidden="true"></span>
+
+          <label class="wpm-control" for="wpm-input">
+            <span class="wpm-control-label">Pace</span>
+            <input type="number" id="wpm-input" class="wpm-number-input" min="10" max="500" value="80" step="5">
+            <span class="wpm-unit">wpm</span>
+          </label>
+        </div>
+
+        <!-- Live Arena Container -->
+        <div class="arena-panel" id="arena-panel">
+          <!-- Quiet Live HUD -->
+          <div class="hud-row">
+            <div class="hud-stats">
+              <div class="hud-metric hud-metric-primary">
+                <span class="hud-value" id="hud-time">60</span>
+                <span class="hud-label" id="hud-time-label">sec</span>
+              </div>
+              <div class="hud-metric">
+                <span class="hud-value" id="hud-wpm">0</span>
+                <span class="hud-label">wpm</span>
+              </div>
+              <div class="hud-metric">
+                <span class="hud-value" id="hud-acc">100%</span>
+                <span class="hud-label">acc</span>
+              </div>
+              <div class="hud-metric">
+                <span class="hud-value" id="hud-best">—</span>
+                <span class="hud-label">best</span>
+              </div>
+            </div>
+
+            <div class="hud-legend" id="hud-legend">
+              <span class="legend-item"><span class="legend-caret" aria-hidden="true"></span>Cursor</span>
+              <span class="legend-sep" aria-hidden="true">·</span>
+              <span class="legend-item"><span class="legend-pacer" aria-hidden="true"></span>Pacer</span>
+            </div>
+          </div>
+
+          <!-- Typing Viewport -->
+          <div class="typing-stage" id="typing-stage" role="application" aria-label="Typing area. Click or start typing to begin.">
+            <input
+              type="text"
+              id="typing-input"
+              class="hidden-input"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-label="Typing input"
+            >
+            <div class="text-viewport" id="text-viewport">
+              <div class="text-inner" id="text-inner">
+                <div class="caret idle" id="caret" aria-hidden="true"></div>
+                <div class="pacer" id="pacer" aria-hidden="true"></div>
+                <div class="words-container" id="words-container"></div>
+              </div>
+            </div>
+
+            <div class="focus-notice" id="focus-notice" aria-hidden="true">
+              Click or press any key to focus
+            </div>
+          </div>
+
+          <!-- Arena Actions -->
+          <div class="arena-actions">
+            <button type="button" class="icon-action-btn" id="restart-btn" title="Restart test (Tab then Enter)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <span>Restart</span>
+            </button>
+            <span class="tab-hint" id="tab-hint" aria-live="polite"></span>
+          </div>
+
+          <!-- Progress hairline (subtle) -->
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Results Summary (shown after test finishes) -->
+        <div class="results-panel hidden" id="results-panel" aria-live="polite">
+          <div class="results-header">
+            <div class="results-kicker" id="results-meta">Racer · 60s sprint</div>
+            <div class="results-pb hidden" id="results-pb">New personal best</div>
+          </div>
+
+          <div class="results-grid">
+            <div class="result-hero">
+              <div class="result-hero-value" id="res-wpm">0</div>
+              <div class="result-hero-label">Net WPM</div>
+            </div>
+            <div class="result-hero">
+              <div class="result-hero-value" id="res-acc">0%</div>
+              <div class="result-hero-label">Accuracy</div>
+            </div>
+
+            <div class="result-chart-wrap" id="result-chart-wrap">
+              <svg id="result-chart" class="result-chart" viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="WPM over time chart"></svg>
+              <div class="chart-tooltip hidden" id="chart-tooltip"></div>
+            </div>
+          </div>
+
+          <div class="results-secondary">
+            <div class="sub-stat">
+              <span class="sub-stat-label">Raw WPM</span>
+              <span class="sub-stat-value" id="res-raw">0</span>
+            </div>
+            <div class="sub-stat">
+              <span class="sub-stat-label">Characters</span>
+              <span class="sub-stat-value" id="res-chars">0 / 0 / 0</span>
+            </div>
+            <div class="sub-stat">
+              <span class="sub-stat-label">Time</span>
+              <span class="sub-stat-value" id="res-time">0s</span>
+            </div>
+            <div class="sub-stat">
+              <span class="sub-stat-label">Target Pace</span>
+              <span class="sub-stat-value" id="res-pace">80 wpm</span>
+            </div>
+            <div class="sub-stat">
+              <span class="sub-stat-label">Keystrokes</span>
+              <span class="sub-stat-value" id="res-keys">0</span>
+            </div>
+          </div>
+
+          <div class="results-actions">
+            <button type="button" class="btn-primary" id="res-restart-btn">Restart</button>
+            <button type="button" class="btn-secondary" id="res-next-btn">Next Text</button>
+            <button type="button" class="btn-text" id="res-stats-btn">View Stats History</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS VIEW -->
+      <section class="view view-stats" id="view-stats" aria-label="Typing statistics">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Typing Stats</h1>
+            <p class="section-sub">Saved locally in your browser across sprints and passages.</p>
+          </div>
+          <div class="section-actions">
+            <button type="button" class="btn-text-danger" id="clear-stats-btn">Clear History</button>
+            <div class="confirm-inline hidden" id="clear-confirm">
+              <span>Delete all saved stats?</span>
+              <button type="button" class="btn-danger-sm" id="clear-confirm-yes">Delete</button>
+              <button type="button" class="btn-text" id="clear-confirm-no">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pb-grid" id="pb-grid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="summary-strip" id="summary-strip">
+          <div class="sub-stat">
+            <span class="sub-stat-label">Sessions</span>
+            <span class="sub-stat-value" id="stat-total-sessions">0</span>
+          </div>
+          <div class="sub-stat">
+            <span class="sub-stat-label">Average WPM</span>
+            <span class="sub-stat-value" id="stat-avg-wpm">0</span>
+          </div>
+          <div class="sub-stat">
+            <span class="sub-stat-label">Average Accuracy</span>
+            <span class="sub-stat-value" id="stat-avg-acc">0%</span>
+          </div>
+          <div class="sub-stat">
+            <span class="sub-stat-label">Time Practiced</span>
+            <span class="sub-stat-value" id="stat-total-time">0m 0s</span>
+          </div>
+        </div>
+
+        <div class="history-header">
+          <h2 class="history-title">Recent Sessions</h2>
+          <div class="seg-group" role="group" aria-label="Filter history by duration">
+            <button type="button" class="seg-btn active" data-history-filter="all">All</button>
+            <button type="button" class="seg-btn" data-history-filter="15">15s</button>
+            <button type="button" class="seg-btn" data-history-filter="20">20s</button>
+            <button type="button" class="seg-btn" data-history-filter="60">60s</button>
+            <button type="button" class="seg-btn" data-history-filter="passage">Passage</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Mode</th>
+                <th>WPM</th>
+                <th>Raw</th>
+                <th>Accuracy</th>
+                <th>Chars (ok / err)</th>
+                <th>Duration</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+          <div class="empty-state hidden" id="history-empty">
+            Complete a typing sprint or passage to record your first session.
+          </div>
+        </div>
+      </section>
+
+      <!-- CUSTOM TEXT VIEW -->
+      <section class="view view-custom" id="view-custom" aria-label="Custom practice text">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Custom Practice Text</h1>
+            <p class="section-sub">Paste any passage or word list. Leave blank to use the default text and sprint word bank.</p>
+          </div>
+        </div>
+
+        <div class="preset-row" id="preset-row">
+          <button type="button" class="preset-btn" data-preset="default">Default Passage</button>
+          <button type="button" class="preset-btn" data-preset="prose">Practice Prose</button>
+          <button type="button" class="preset-btn" data-preset="code">Code Snippets</button>
+          <button type="button" class="preset-btn" data-preset="numbers">Numbers &amp; Punctuation</button>
+        </div>
+
+        <textarea
+          id="custom-text"
+          class="custom-textarea"
+          rows="7"
+          placeholder="Paste custom text here..."
+        ></textarea>
+
+        <div class="custom-footer">
+          <label class="checkbox-label">
+            <input type="checkbox" id="loop-custom" checked>
+            <span>Loop custom text during timed sprints (15s, 20s, 60s)</span>
+          </label>
+
+          <div class="custom-actions">
+            <button type="button" class="btn-secondary" id="clear-custom-btn">Clear</button>
+            <button type="button" class="btn-primary" id="apply-custom-btn">Apply &amp; Practice</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Quiet Shortcut Footer -->
+    <footer class="shortcuts-footer">
+      <div class="shortcut-list">
+        <span class="shortcut"><kbd>tab</kbd> + <kbd>enter</kbd> restart</span>
+        <span class="shortcut-sep" aria-hidden="true">·</span>
+        <span class="shortcut"><kbd>backspace</kbd> delete letter</span>
+        <span class="shortcut-sep" aria-hidden="true">·</span>
+        <span class="shortcut"><kbd>ctrl</kbd> + <kbd>backspace</kbd> delete word</span>
+        <span class="shortcut-sep" aria-hidden="true">·</span>
+        <span class="shortcut"><kbd>alt</kbd> + <kbd>f</kbd> fullscreen</span>
+        <span class="shortcut-sep" aria-hidden="true">·</span>
+        <span class="shortcut"><kbd>esc</kbd> close panel</span>
+      </div>
+      <div class="footer-note" id="footer-note" aria-live="polite"></div>
+    </footer>
   </div>
-  <script src="./src/scripts.js"></script>
+
+  <script type="module" src="./src/scripts.js"></script>
 </body>
 </html>
